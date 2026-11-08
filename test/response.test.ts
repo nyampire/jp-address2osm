@@ -101,7 +101,7 @@ test('machiaza-unresolved は候補なしで unresolved', () => {
     other: '不明町1-2', judgement: '' })
   assert.equal(r.result, 'unresolved')
   assert.deepEqual(r.candidates, [])
-  assert.equal(r.message, '町字を特定できず、住所を分けられませんでした。この住所は改善のために記録します。')
+  assert.equal(r.message, '町字を特定できず、住所を分割できませんでした。この住所は改善のために記録します。')
   assert.deepEqual(bare(r.segments), [
     { value: '高知県', role: 'prefecture', tagged: false },
     { value: '不明町1-2', role: 'remainder', tagged: false },
@@ -407,5 +407,5 @@ test('建物名などの残りに、推測した候補を根拠として付け�
 test('町字を特定できなかった住所の残りに、分けなかった根拠を付ける', () => {
   const r = buildResponse({ conversion: { tags: { 'addr:province': '高知県' }, numberSource: 'none', noNumberReason: 'machiaza-unresolved', extra: {} },
     other: '不明町1-2', judgement: '' })
-  assert.equal(basisOf(r, 'remainder'), '町字を特定できなかったため、残りを分けていません。')
+  assert.equal(basisOf(r, 'remainder'), '町字を特定できなかったため、残りを分割していません。')
 })

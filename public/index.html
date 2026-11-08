@@ -100,7 +100,7 @@ details .actions { margin-top: 6px; }
 <!-- include:header -->
 <main class="wrap">
   <section class="input-block">
-    <p class="lead">住所の文字列を、OSMの<code>addr:*</code>タグに分けます。結果をコピーして、iD、Rapid、JOSMのタグ欄に貼り付けてください。</p>
+    <p class="lead">住所の文字列を、OSMの<code>addr:*</code>タグに分割します。結果をコピーして、iD、Rapid、JOSMのタグ欄に貼り付けてください。</p>
     <label class="visually-hidden" for="addr">住所</label>
     <textarea id="addr" spellcheck="false">高知県四万十市中村一条通３－２－２３ 中村ビル3F 301号室</textarea>
     <div class="actions">
@@ -134,7 +134,7 @@ const PLACE = {
 };
 const KIND_PILL = { jukyo: "住居表示", chiban: "地番", town: "町字まで" };
 const OTHER_TITLE = { jukyo: "住居表示の場合", chiban: "地番の場合", town: "町字までの場合" };
-const FULL_NOTE = "addr:fullは、貼った住所を正規化した文字列です（郵便番号を除き、建物名は残します）。";
+const FULL_NOTE = "addr:fullは、貼り付けた住所を正規化した文字列です（郵便番号を除き、建物名は残します）。";
 
 function el(tag, attrs = {}, children = []) {
   const e = document.createElement(tag);
@@ -195,7 +195,7 @@ function pickPrimary(data) {
 }
 
 function pillFor(data, primary) {
-  if (!primary) return ["none", "分けられない"];
+  if (!primary) return ["none", "分割できません"];
   if (primary.guessed) return ["guessed", "推測"];
   return ["", KIND_PILL[primary.kind] ?? primary.kind];
 }
@@ -330,7 +330,7 @@ async function request() {
   if (controller) controller.abort();
   if (!address) {
     clearStructure();
-    root.replaceChildren(el("div", { class: "empty", text: "住所を入力すると、ここにタグが出ます。" }));
+    root.replaceChildren(el("div", { class: "empty", text: "住所を入力すると、ここにタグが表示されます。" }));
     return;
   }
   controller = new AbortController();

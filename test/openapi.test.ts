@@ -76,7 +76,7 @@ test('docs/api.md の role、result、kind、error.code の表は、定義の en
   assert.deepEqual(firstColumn('### `result`の値'), schemas.ResultKind.enum)
   assert.deepEqual(firstColumn('`role`の値は次のとおりです。'), schemas.SegmentRole.enum)
   assert.deepEqual(firstColumn('`kind`の値は次のとおりです。'), schemas.CandidateKind.enum)
-  const codes = [...apiDoc.split('## 誤りの応答')[1]!.matchAll(/\| `([a-z_]+)` \|$/gm)].map((m) => m[1])
+  const codes = [...apiDoc.split('## エラーのレスポンス')[1]!.matchAll(/\| `([a-z_]+)` \|$/gm)].map((m) => m[1])
   assert.deepEqual(codes, schemas.ErrorResponse.properties.error.properties.code.enum)
 })
 

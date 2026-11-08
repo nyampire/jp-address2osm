@@ -95,7 +95,7 @@ export function buildResponse(args: BuildArgs): ParseResponse {
   const extra = extras.join('-')
   if (extra) segments.push({ value: extra, role: 'extra_number', tagged: false, basis: '番地の3つ目以降の要素で、当てはまるタグがありません。' })
   if (rest) {
-    const basis = unresolved ? '町字を特定できなかったため、残りを分けていません。' : buildingBasis(building)
+    const basis = unresolved ? '町字を特定できなかったため、残りを分割していません。' : buildingBasis(building)
     segments.push({ value: rest, role: 'remainder', tagged: false, ...(basis ? { basis } : {}) })
   }
 
@@ -159,7 +159,7 @@ function decide(conv: ConversionResult, judgement: NumberJudgement, town: string
       // machiaza-unresolved と、理由の無い none
       return {
         result: 'unresolved', kinds: [], numberRole: 'remainder', numberTagged: false,
-        message: '町字を特定できず、住所を分けられませんでした。この住所は改善のために記録します。',
+        message: '町字を特定できず、住所を分割できませんでした。この住所は改善のために記録します。',
       }
   }
 }

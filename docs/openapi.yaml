@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: 住所分割API
   version: '1'
-  summary: 日本の住所の文字列を、OSMのaddrタグに分けて返すAPI
+  summary: 日本の住所の文字列を、OSMのaddrタグに分割して返すAPI
   description: |
     住所の文字列から郵便番号を切り出し、都道府県から番地までを区切ります。
     住居表示の住所か、地番の住所かを、アドレス・ベース・レジストリ（ABR）の台帳で判定します。
@@ -26,7 +26,7 @@ paths:
       operationId: parseAddress
       summary: 住所を1件、addrタグに分ける
       description: |
-        要求の形が正しければ、分けられたかどうかにかかわらず200を返します。
+        要求の形が正しければ、分割できたかどうかにかかわらず200を返します。
         町字を特定できなかった住所は、`result`を`unresolved`にして返します。
         回数の制限は、送り元のIPアドレスごとに1分あたり60回が既定です。
       requestBody:
@@ -147,13 +147,13 @@ paths:
                           addr:unit: '301'
                           addr:floor: '3'
                 unresolved:
-                  summary: 分けられない住所
+                  summary: 分割できない住所
                   value:
                     apiVersion: '1'
                     result: unresolved
-                    message: 町字を特定できず、住所を分けられませんでした。この住所は改善のために記録します。
+                    message: 町字を特定できず、住所を分割できませんでした。この住所は改善のために記録します。
                     segments:
-                      - { value: 存在しない県の何か, role: remainder, tagged: false, basis: 町字を特定できなかったため、残りを分けていません。 }
+                      - { value: 存在しない県の何か, role: remainder, tagged: false, basis: 町字を特定できなかったため、残りを分割していません。 }
                     candidates: []
         '400':
           description: JSONとして読めない、`address`が無い、空、文字列でない
@@ -291,7 +291,7 @@ components:
         - `jukyo`: 住居表示の住所。候補は`jukyo`の1つ。番地を読み取れなかったときは町字までのタグだけを返します。
         - `chiban`: 地番の住所。候補は`chiban`の1つ。
         - `ambiguous`: 住居表示か地番かを決められない、または住居表示と推測した。候補は`jukyo`、`chiban`の順に2つか、町字までの`town`の1つ。
-        - `unresolved`: 町字を特定できず、分けられなかった。候補は空。
+        - `unresolved`: 町字を特定できず、分割できなかった。候補は空。
       enum: [jukyo, chiban, ambiguous, unresolved]
     Segment:
       type: object
