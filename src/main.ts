@@ -51,6 +51,7 @@ const server = createServer({
   }),
   isPage: isPagePath,
   readOpenApi: () => fs.promises.readFile(fileURLToPath(new URL('../docs/openapi.yaml', import.meta.url)), 'utf8'),
+  readFavicon: () => fs.promises.readFile(fileURLToPath(new URL('../public/favicon.svg', import.meta.url)), 'utf8'),
   maxAddressLength: MAX_ADDRESS_LENGTH,
 })
 server.listen(port, () => {

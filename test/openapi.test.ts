@@ -114,6 +114,7 @@ test('サーバが返す誤りの本文は ErrorResponse に合う', async () =>
     renderPage: async () => null,
     isPage: () => false,
     readOpenApi: async () => specText,
+    readFavicon: async () => '',
     maxAddressLength: 200,
   })
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))

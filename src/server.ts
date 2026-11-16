@@ -5,6 +5,7 @@ import type { ParseResponse } from './types.ts'
 const MAX_BODY_BYTES = 8 * 1024
 const PARSE_PATH = '/api/v1/parse'
 const OPENAPI_PATH = '/api/openapi.yaml'
+const FAVICON_PATH = '/favicon.svg'
 
 export type ServerOptions = {
   parse: (address: string) => Promise<ParseResponse>
@@ -15,6 +16,8 @@ export type ServerOptions = {
   isPage: (path: string) => boolean
   // OpenAPI の定義（docs/openapi.yaml）の中身
   readOpenApi: () => Promise<string>
+  // favicon の SVG（public/favicon.svg）の中身
+  readFavicon: () => Promise<string>
   maxAddressLength: number
 }
 
@@ -120,6 +123,12 @@ export function createServer(options: ServerOptions): http.Server {
         const yaml = await options.readOpenApi()
         res.writeHead(200, { 'Content-Type': 'application/yaml; charset=utf-8', 'Access-Control-Allow-Origin': '*' })
         res.end(yaml)
+        return
+      }
+      if (req.method === 'GET' && path === FAVICON_PATH) {
+        const svg = await options.readFavicon()
+        res.writeHead(200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' })
+        res.end(svg)
         return
       }
       if (req.method === 'GET' && path.length > 1 && path.endsWith('/') && options.isPage(path.slice(0, -1))) {

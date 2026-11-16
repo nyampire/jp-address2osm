@@ -21,6 +21,7 @@ async function start(opts: { limit?: number; trustProxy?: boolean; parse?: () =>
     renderPage,
     isPage: (path) => path === '/' || path === '/guide',
     readOpenApi: async () => 'openapi: 3.1.0\n',
+    readFavicon: async () => '<svg>ICON</svg>',
     maxAddressLength: 200,
   })
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
@@ -123,6 +124,7 @@ test('ページが読めなければ 500 internal', async () => {
     renderPage: async () => { throw new Error('/secret/path') },
     isPage: () => true,
     readOpenApi: async () => '',
+    readFavicon: async () => '',
     maxAddressLength: 200,
   })
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
@@ -141,6 +143,15 @@ test('GET /api/openapi.yaml は定義を application/yaml で返す', async () =
   assert.equal(res.headers.get('content-type'), 'application/yaml; charset=utf-8')
   assert.equal(res.headers.get('access-control-allow-origin'), '*')
   assert.equal(await res.text(), 'openapi: 3.1.0\n')
+})
+
+test('GET /favicon.svg は SVG を image/svg+xml で返す', async () => {
+  const base = await start()
+  const res = await fetch(`${base}/favicon.svg`)
+  assert.equal(res.status, 200)
+  assert.equal(res.headers.get('content-type'), 'image/svg+xml; charset=utf-8')
+  assert.equal(res.headers.get('cache-control'), 'public, max-age=86400')
+  assert.equal(await res.text(), '<svg>ICON</svg>')
 })
 
 test('GET /guide は 200 の text/html', async () => {

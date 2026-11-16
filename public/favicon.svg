@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<style>
+.tile { fill: #23665a; }
+.tag { fill: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  .tile { fill: #6cc2b0; }
+  .tag { fill: #0f1513; }
+}
+</style>
+<rect class="tile" width="32" height="32" rx="6"/>
+<g transform="rotate(45 16 16)">
+<path class="tag" d="M4 12 L8 8 H14 V24 H8 L4 20 Z"/>
+<circle class="tile" cx="8.5" cy="16" r="1.7"/>
+<path class="tag" d="M17 8 H28 V24 H17 Z"/>
+</g>
+</svg>
