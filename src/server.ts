@@ -116,7 +116,7 @@ export function createServer(options: ServerOptions): http.Server {
           res.end()
           return
         }
-        return sendError(res, 405, 'method_not_allowed', 'POST で呼び出してください。', { Allow: 'POST, OPTIONS' })
+        return sendError(res, 405, 'method_not_allowed', 'POSTで呼び出してください。', { Allow: 'POST, OPTIONS' })
       }
       if (req.method === 'GET' && path === OPENAPI_PATH) {
         // 定義はツールが別のオリジンから読むので、CORS を許可する

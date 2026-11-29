@@ -120,8 +120,8 @@ function decide(conv: ConversionResult, judgement: NumberJudgement, town: string
       case '判定不能':
         return {
           result: 'ambiguous', kinds: ['jukyo', 'chiban'], numberRole: 'number_undecided', numberTagged: true, guessed: true,
-          numberBasis: `${town}は住居表示の実施済みですが、住居表示の台帳がなく、地番の台帳にもこの番地がありません。${GUESSED}`,
-          message: `住居表示の住所と推測しました。ABRは${town}を住居表示の実施済みとしていますが、住居表示の台帳がなく、地番の台帳にも「${n}」がありません。台帳の欠けの可能性が高いため、住居表示として番地まで入れています。`,
+          numberBasis: `${town}は住居表示の実施済みですが、住居表示の台帳が無く、地番の台帳にもこの番地がありません。${GUESSED}`,
+          message: `住居表示の住所と推測しました。ABRは${town}を住居表示の実施済みとしていますが、住居表示の台帳が無く、地番の台帳にも「${n}」がありません。台帳の欠けの可能性が高いため、住居表示として番地まで入れています。`,
         }
       case '不一致':
         return {

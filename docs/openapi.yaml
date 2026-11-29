@@ -8,12 +8,12 @@ info:
     住居表示の住所か、地番の住所かを、アドレス・ベース・レジストリ（ABR）の台帳で判定します。
     使い方の説明は https://address2osm.nyampire.info/api にあります。
 
-    同じ版の中では、項目や`role`、`result`、`kind`の値を足すことはあっても、消したり意味を変えたりしません。
+    同じバージョンの中では、項目や`role`、`result`、`kind`の値を足すことはあっても、消したり意味を変えたりしません。
     値を足すときは、この定義も合わせて直します。
     呼び出し側のプログラムは、知らない項目と知らない値を読み飛ばしてください。
 
     定義に無いパスには404（`not_found`）を返します。
-    `/api/v1/parse`にPOSTとOPTIONS以外で要求すると、405（`method_not_allowed`）を、使える方法を示す`Allow`ヘッダを付けて返します。
+    `/api/v1/parse`にPOSTとOPTIONS以外でリクエストすると、405（`method_not_allowed`）を、使える方法を示す`Allow`ヘッダを付けて返します。
     どちらも本文は`ErrorResponse`の形です。
   license:
     name: MIT
@@ -24,11 +24,11 @@ paths:
   /api/v1/parse:
     post:
       operationId: parseAddress
-      summary: 住所を1件、addrタグに分ける
+      summary: 住所を1件、addrタグに分割する
       description: |
-        要求の形が正しければ、分割できたかどうかにかかわらず200を返します。
+        リクエストの形が正しければ、分割できたかどうかにかかわらず200を返します。
         町字を特定できなかった住所は、`result`を`unresolved`にして返します。
-        回数の制限は、送り元のIPアドレスごとに1分あたり60回が既定です。
+        リクエスト回数の上限は、送信元のIPアドレスごとに、既定で1分あたり60回です。
       requestBody:
         required: true
         content:
@@ -97,12 +97,12 @@ paths:
                   value:
                     apiVersion: '1'
                     result: ambiguous
-                    message: 住居表示の住所と推測しました。ABRは中村一条通三丁目を住居表示の実施済みとしていますが、住居表示の台帳がなく、地番の台帳にも「2-23」がありません。台帳の欠けの可能性が高いため、住居表示として番地まで入れています。
+                    message: 住居表示の住所と推測しました。ABRは中村一条通三丁目を住居表示の実施済みとしていますが、住居表示の台帳が無く、地番の台帳にも「2-23」がありません。台帳の欠けの可能性が高いため、住居表示として番地まで入れています。
                     segments:
                       - { value: 高知県, role: prefecture, tagged: true }
                       - { value: 四万十市, role: city, tagged: true }
                       - { value: 中村一条通三丁目, role: neighbourhood, tagged: true }
-                      - { value: 2-23, role: number_undecided, tagged: true, basis: 中村一条通三丁目は住居表示の実施済みですが、住居表示の台帳がなく、地番の台帳にもこの番地がありません。台帳の欠けとみて、住居表示と推測しました。 }
+                      - { value: 2-23, role: number_undecided, tagged: true, basis: 中村一条通三丁目は住居表示の実施済みですが、住居表示の台帳が無く、地番の台帳にもこの番地がありません。台帳の欠けとみて、住居表示と推測しました。 }
                     candidates:
                       - kind: jukyo
                         tags:
@@ -178,7 +178,7 @@ paths:
               example:
                 error: { code: too_long, message: 住所は200文字以内にしてください。 }
         '429':
-          description: 回数の制限を超えた
+          description: リクエスト回数の上限を超えた
           headers:
             Access-Control-Allow-Origin:
               $ref: '#/components/headers/AccessControlAllowOrigin'
@@ -198,7 +198,7 @@ paths:
           $ref: '#/components/responses/Internal'
     options:
       operationId: parseAddressPreflight
-      summary: CORSの事前確認
+      summary: CORSのプリフライトリクエスト
       responses:
         '204':
           description: POSTを受け付けることを示す
@@ -230,7 +230,7 @@ paths:
 components:
   headers:
     AccessControlAllowOrigin:
-      description: CORSを許可する。ブラウザで動くツールから直接呼べる
+      description: CORSを許可する。ブラウザで動くツールから直接呼び出せる
       schema:
         type: string
         const: '*'
@@ -254,7 +254,7 @@ components:
         address:
           type: string
           description: |
-            分ける住所。全角と半角のどちらでも指定できます。
+            分割する住所。全角と半角のどちらでも指定できます。
             空白だけの文字列は400になります。本文全体は8KBまでです。
           minLength: 1
           maxLength: 200
@@ -265,7 +265,7 @@ components:
         apiVersion:
           type: string
           const: '1'
-          description: APIの版
+          description: APIのバージョン
         result:
           $ref: '#/components/schemas/ResultKind'
         message:
@@ -321,7 +321,7 @@ components:
         - `neighbourhood`: 町字、字（`addr:neighbourhood`）
         - `block_number`: 街区符号（`addr:block_number`）
         - `housenumber`: 住居番号（`addr:housenumber`）
-        - `number_undecided`: 住居表示の街区符号と住居番号か、地番か、決められない番地（候補によって異なる）
+        - `number_undecided`: 住居表示（街区符号と住居番号）か地番かを決められない番地（候補によって異なる）
         - `chiban`: 地番（タグにしません）
         - `extra_number`: 番地の3つ目以降の要素（タグにしません）
         - `unlisted_place`: 町字と地番の間にある、台帳に無い字名や通称（タグにしません）
@@ -370,7 +370,7 @@ components:
       type: object
       description: |
         OSMのタグのキーと値の組。キーは`addr:postcode`、`addr:province`から`addr:housenumber`までの順に並び、最後が`addr:full`です。
-        `addr:full`は貼った住所を正規化した文字列で、郵便番号を除き、番地の後ろの建物名などは残します。どの候補にも同じ値が入ります。
+        `addr:full`は貼り付けた住所を正規化した文字列で、郵便番号を除き、番地の後ろの建物名などは残します。どの候補にも同じ値が入ります。
         `addr:country`、`note`、`fixme`、`name`は入れません。
       required: ['addr:full']
       properties:

@@ -18,7 +18,7 @@ test('判定不能は住居表示と地番の2候補を、この順で返す', (
   assert.deepEqual(Object.keys(r.candidates[1]!.tags), [...TOWN_KEYS, 'addr:full'])
   assert.equal(r.candidates[1]!.note, '地番の「2-23」はタグにしません。')
   assert.deepEqual(bare(r.segments).at(-1), { value: '2-23', role: 'number_undecided', tagged: true })
-  assert.equal(r.message, '住居表示の住所と推測しました。ABRは中村一条通三丁目を住居表示の実施済みとしていますが、住居表示の台帳がなく、地番の台帳にも「2-23」がありません。台帳の欠けの可能性が高いため、住居表示として番地まで入れています。')
+  assert.equal(r.message, '住居表示の住所と推測しました。ABRは中村一条通三丁目を住居表示の実施済みとしていますが、住居表示の台帳が無く、地番の台帳にも「2-23」がありません。台帳の欠けの可能性が高いため、住居表示として番地まで入れています。')
 })
 
 test('不一致は2候補で、台帳に無い旨の説明', () => {
@@ -227,7 +227,7 @@ test('不一致は jukyo に guessed を付け、推測の文を返す', () => {
 test('判定不能は推測の文の判定不能の版を返す', () => {
   const r = buildResponse({ conversion: inferred('中村一条通三丁目', '2', '23'), other: '2-23', judgement: '判定不能' })
   assert.equal(r.candidates[0]!.guessed, true)
-  assert.equal(r.message, '住居表示の住所と推測しました。ABRは中村一条通三丁目を住居表示の実施済みとしていますが、住居表示の台帳がなく、地番の台帳にも「2-23」がありません。台帳の欠けの可能性が高いため、住居表示として番地まで入れています。')
+  assert.equal(r.message, '住居表示の住所と推測しました。ABRは中村一条通三丁目を住居表示の実施済みとしていますが、住居表示の台帳が無く、地番の台帳にも「2-23」がありません。台帳の欠けの可能性が高いため、住居表示として番地まで入れています。')
 })
 
 test('照合済みの候補には guessed を付けない', () => {
@@ -381,7 +381,7 @@ test('地番の台帳と照合した地番と、地番と判定した番地に�
 
 test('推測した番地に、推測の根拠を付ける', () => {
   const missing = buildResponse({ conversion: inferred('中村一条通三丁目', '2', '23'), other: '2-23', judgement: '判定不能' })
-  assert.equal(basisOf(missing, 'number_undecided'), '中村一条通三丁目は住居表示の実施済みですが、住居表示の台帳がなく、地番の台帳にもこの番地がありません。台帳の欠けとみて、住居表示と推測しました。')
+  assert.equal(basisOf(missing, 'number_undecided'), '中村一条通三丁目は住居表示の実施済みですが、住居表示の台帳が無く、地番の台帳にもこの番地がありません。台帳の欠けとみて、住居表示と推測しました。')
   const absent = buildResponse({ conversion: inferred('中村一条通三丁目', '2', '23'), other: '2-23', judgement: '不一致' })
   assert.equal(basisOf(absent, 'number_undecided'), '中村一条通三丁目は住居表示の実施済みですが、住居表示の台帳にも地番の台帳にもこの番地がありません。台帳の欠けとみて、住居表示と推測しました。')
 })
