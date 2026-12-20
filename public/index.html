@@ -136,6 +136,7 @@ const KIND_PILL = { jukyo: "住居表示", chiban: "地番", town: "町字まで
 const OTHER_TITLE = { jukyo: "住居表示の場合", chiban: "地番の場合", town: "町字までの場合" };
 const FULL_NOTE = "addr:fullは、貼り付けた住所を正規化した文字列です（郵便番号を除き、建物名は残します）。";
 const FULL_OFF_NOTE = "番地はほかのタグに入るので、最初はチェックを外しています。";
+const FULL_AREA_NOTE = "ほかのタグをつなげた内容と同じなので、最初はチェックを外しています。";
 const FULL_ON_NOTE = "番地がほかのタグに入らないので、最初からチェックを入れています。";
 
 function el(tag, attrs = {}, children = []) {
@@ -196,14 +197,26 @@ function pickPrimary(data) {
   return data.candidates.find((c) => c.guessed) ?? data.candidates[0];
 }
 
+// 町字の手前で終わる入力のラベル。どこまで読めたかで変える
+function areaPill(tags) {
+  if (tags["addr:city"]) return "市区町村まで";
+  return tags["addr:province"] ? "都道府県まで" : "郵便番号だけ";
+}
+
 function pillFor(data, primary) {
   if (!primary) return ["none", "分割できません"];
   if (primary.guessed) return ["guessed", "推測"];
+  if (primary.kind === "area") return ["", areaPill(primary.tags)];
   return ["", KIND_PILL[primary.kind] ?? primary.kind];
 }
 
 // addr:full を最初からコピーの対象にするか。地番と町字までの結果では、番地が addr:full にしか残らない
-const copiesFull = (candidate) => candidate.kind !== "jukyo";
+const copiesFull = (candidate) => candidate.kind === "chiban" || candidate.kind === "town";
+
+function fullNote(candidate) {
+  if (candidate.kind === "area") return FULL_NOTE + FULL_AREA_NOTE;
+  return FULL_NOTE + (copiesFull(candidate) ? FULL_ON_NOTE : FULL_OFF_NOTE);
+}
 
 function renderResult(data) {
   const primary = pickPrimary(data);
@@ -245,7 +258,7 @@ function renderResult(data) {
   if (rest) box.append(el("p", { class: "reason", text: rest }));
 
   if (primary?.tags["addr:full"] !== undefined) {
-    box.append(el("p", { class: "small-note", text: FULL_NOTE + (copiesFull(primary) ? FULL_ON_NOTE : FULL_OFF_NOTE) }));
+    box.append(el("p", { class: "small-note", text: fullNote(primary) }));
   }
 
   // 推測のときの町字までの版などは畳んで添える（候補の行は出さない）

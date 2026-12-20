@@ -30,6 +30,8 @@ export type BuildArgs = {
   townOther?: string
   chibanNumber?: string
   judgement: NumberJudgement
+  // 正規化に失敗した。読めなかった部分が other に無いので、残りが空でも area にしない
+  failed?: boolean
 }
 
 type Plan = { result: ResultKind; kinds: CandidateKind[]; message: string; numberRole: SegmentRole; numberTagged: boolean; guessed?: true
@@ -48,6 +50,7 @@ export function buildResponse(args: BuildArgs): ParseResponse {
   const unresolved = conversion.numberSource === 'none' && (!conversion.noNumberReason || conversion.noNumberReason === 'machiaza-unresolved')
   const elements = unresolved ? [] : parsed.elements
   const rest = unresolved ? other.trim() : parsed.rest
+  const area = unresolved && !rest && !args.failed ? areaPlan(postcode, tags) : undefined
 
   // 番地の文字列 n と、番地の後ろの extra_number の元になる要素。
   // NJA は照合できた番地を other から取り除くので、出どころで分ける
@@ -63,13 +66,13 @@ export function buildResponse(args: BuildArgs): ParseResponse {
   }
 
   const town = (tags['addr:quarter'] ?? '') + (tags['addr:neighbourhood'] ?? '')
-  const plan = decide(conversion, judgement, town, n)
+  const plan = area ?? decide(conversion, judgement, town, n)
 
   // jukyo だけが番地のタグを持つ。chiban と town は町字で止める（地番の番地は出さない）
   // addr:full と建物名などの候補は、地番の台帳の値ではなく貼った文字列から作る
   // townOther が無い照合済みの住居表示は、other から番地が取り除かれているので、台帳（住居表示）の街区と住居番号で補う
   const fallbackNumber = townOther === undefined && conversion.numberSource === 'verified' ? n : ''
-  const full = unresolved ? undefined : buildFull(tags, townOther ?? other, fallbackNumber, prefixed)
+  const full = unresolved && !area ? undefined : buildFull(tags, townOther ?? other, fallbackNumber, prefixed)
   const building = unresolved ? {} : splitBuilding(splitNumbers(townOther ?? other, prefixed).rest)
   const candidates: Candidate[] = plan.kinds.map((kind) => {
     const c: Candidate = { kind, tags: pickTags(postcode, tags, kind === 'jukyo') }
@@ -100,6 +103,17 @@ export function buildResponse(args: BuildArgs): ParseResponse {
   }
 
   return { apiVersion: '1', result: plan.result, message: plan.message, segments, candidates }
+}
+
+// 入力を最後まで読めて、町字が書かれていない住所。読めたものが無ければ undefined
+function areaPlan(postcode: string | undefined, tags: OsmTags): Plan | undefined {
+  const message = tags['addr:city']
+    ? '市区町村までの住所です。町字と番地が無いので、市区町村までをタグにしています。'
+    : tags['addr:province']
+      ? '都道府県までの住所です。市区町村から先が無いので、都道府県だけをタグにしています。'
+      : postcode ? '郵便番号だけの入力です。郵便番号から住所は調べていません。' : undefined
+  return message === undefined ? undefined
+    : { result: 'area', kinds: ['area'], message, numberRole: 'remainder', numberTagged: false }
 }
 
 function decide(conv: ConversionResult, judgement: NumberJudgement, town: string, n: string): Plan {

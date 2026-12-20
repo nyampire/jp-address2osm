@@ -82,14 +82,23 @@ test('分けられた住所は記録しない', async () => {
   assert.equal(s.logged.length, 0)
 })
 
-test('郵便番号だけの入力は正規化を呼ばず、segments に郵便番号だけを返す', async () => {
+test('郵便番号だけの入力は正規化を呼ばず、郵便番号のタグだけを返し、記録しない', async () => {
   const s = setup({ result: byLabel('verified/丁目なし') })
   const r = await parseAddress('〒100-0001', s.deps)
   assert.equal(s.normalized.length, 0)
-  assert.equal(r.result, 'unresolved')
-  assert.deepEqual(r.segments, [{ value: '100-0001', role: 'postcode', tagged: false }])
-  assert.deepEqual(r.candidates, [])
-  assert.equal(s.logged[0]!.reason, 'empty')
+  assert.equal(r.result, 'area')
+  assert.deepEqual(r.segments, [{ value: '100-0001', role: 'postcode', tagged: true }])
+  assert.deepEqual(r.candidates, [{ kind: 'area', tags: { 'addr:postcode': '100-0001' } }])
+  assert.equal(s.logged.length, 0)
+})
+
+test('市区町村で終わる入力は area を返し、記録せず、町字までの段階も呼ばない', async () => {
+  const s = setup({ result: withOther(byLabel('machiaza-unresolved'), '') })
+  const r = await parseAddress('神奈川県横浜市旭区', s.deps)
+  assert.equal(r.result, 'area')
+  assert.equal(fullOf(r), '神奈川県横浜市旭区')
+  assert.equal(s.logged.length, 0)
+  assert.equal(s.townCalls.length, 0)
 })
 
 test('地番の住所では metadata.chiban の番号が chiban の区切りになり、記録しない', async () => {

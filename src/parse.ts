@@ -11,13 +11,14 @@ export type ParseDeps = {
   logFailure: (entry: FailureEntry) => void
 }
 
-// 町字を特定できなかった応答。postcode だけを区切りとして返す
-function unresolvedResponse(postcode: string | undefined): ParseResponse {
+// 郵便番号のほかに読めたものが無い応答。failed は正規化に失敗したとき
+function postcodeResponse(postcode: string | undefined, failed = false): ParseResponse {
   return buildResponse({
     postcode,
     conversion: { tags: {}, numberSource: 'none', noNumberReason: 'machiaza-unresolved', extra: {} },
     other: '',
     judgement: '',
+    failed,
   })
 }
 
@@ -36,8 +37,9 @@ async function townLevelOther(rest: string, full: NormalizeResult, deps: ParseDe
 export async function parseAddress(address: string, deps: ParseDeps): Promise<ParseResponse> {
   const { postcode, rest } = extractPostcode(address)
   if (!rest) {
-    deps.logFailure({ address, reason: 'empty' })
-    return unresolvedResponse(postcode)
+    const response = postcodeResponse(postcode)
+    if (response.result === 'unresolved') deps.logFailure({ address, reason: 'empty' })
+    return response
   }
 
   let result: NormalizeResult
@@ -46,7 +48,7 @@ export async function parseAddress(address: string, deps: ParseDeps): Promise<Pa
   } catch {
     // 例外の中身に住所が含まれうるので、ここでは出力せず理由だけ記録する
     deps.logFailure({ address, reason: 'normalize-error' })
-    return unresolvedResponse(postcode)
+    return postcodeResponse(postcode, true)
   }
 
   const conversion = toOsmTags(result, { country: false })

@@ -1,5 +1,5 @@
-export type ResultKind = 'jukyo' | 'chiban' | 'ambiguous' | 'unresolved'
-export type CandidateKind = 'jukyo' | 'chiban' | 'town'
+export type ResultKind = 'jukyo' | 'chiban' | 'ambiguous' | 'area' | 'unresolved'
+export type CandidateKind = 'jukyo' | 'chiban' | 'town' | 'area'
 export type SegmentRole = 'postcode' | 'prefecture' | 'county' | 'city' | 'ward'
   | 'quarter' | 'neighbourhood' | 'block_number' | 'housenumber'
   | 'number_undecided' | 'chiban' | 'extra_number' | 'unlisted_place' | 'remainder'

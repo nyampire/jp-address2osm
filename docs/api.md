@@ -308,6 +308,47 @@ curl -s -X POST https://address2osm.nyampire.info/api/v1/parse \
 }
 ```
 
+### 町字の手前で終わる住所
+
+市区町村、都道府県、郵便番号のどれかで入力が終わっているときは、`result`を`area`にして、読めたところまでのタグを返します。
+町字が書いてあるのに特定できなかった住所は、`area`ではなく`unresolved`です。
+
+```
+curl -s -X POST https://address2osm.nyampire.info/api/v1/parse \
+  -H 'Content-Type: application/json' \
+  -d '{"address":"山梨県中央市"}'
+```
+
+```json
+{
+  "apiVersion": "1",
+  "result": "area",
+  "message": "市区町村までの住所です。町字と番地が無いので、市区町村までをタグにしています。",
+  "segments": [
+    {
+      "value": "山梨県",
+      "role": "prefecture",
+      "tagged": true
+    },
+    {
+      "value": "中央市",
+      "role": "city",
+      "tagged": true
+    }
+  ],
+  "candidates": [
+    {
+      "kind": "area",
+      "tags": {
+        "addr:province": "山梨県",
+        "addr:city": "中央市",
+        "addr:full": "山梨県中央市"
+      }
+    }
+  ]
+}
+```
+
 ### 分割できない住所
 
 町字を特定できなかった住所は、エラーとはせず、HTTPステータスコード200で`result`を`unresolved`にして返します。
@@ -353,6 +394,7 @@ curl -s -X POST https://address2osm.nyampire.info/api/v1/parse \
 | `jukyo` | 住居表示の住所です。 | `jukyo`の1つ |
 | `chiban` | 地番の住所です。 | `chiban`の1つ |
 | `ambiguous` | 住居表示か地番かを決められません。または、住居表示と推測しました。 | `jukyo`、`chiban`の順に2つ。または、町字までの`town`の1つ。推測のときは`jukyo`に`guessed: true`が付きます |
+| `area` | 市区町村、都道府県、郵便番号のどれかで入力が終わっていて、町字がありません。 | `area`の1つ |
 | `unresolved` | 町字を特定できず、分割できませんでした。 | 空 |
 
 `jukyo`でも、番地を読み取れなかったときは町字までのタグだけを返します。
@@ -392,7 +434,7 @@ OSMのタグのキーに対応するものは、キーから`addr:`を除いた�
 | 項目 | 内容 |
 |---|---|
 | `kind` | 候補の種類。値は後の表のとおりです。 |
-| `tags` | OSMのタグのキーと値の組。キーは`addr:postcode`、`addr:province`から`addr:housenumber`までの順に並び、最後が`addr:full`です。 |
+| `tags` | OSMのタグのキーと値の組。キーは`addr:postcode`、`addr:province`から`addr:housenumber`までの順に並び、最後が`addr:full`です。郵便番号だけの入力では、`addr:full`を省きます。 |
 | `guessed` | 住居表示と推測した候補のとき、真。推測でなければ項目ごと省きます。 |
 | `optionalTags` | 番地の後ろの文字列から推測した、`addr:housename`、`addr:floor`、`addr:unit`のうち推測できたもの。無いときは項目ごと省きます。 |
 | `note` | 人に見せる注記（日本語）。無いときは項目ごと省きます。 |
@@ -404,6 +446,7 @@ OSMのタグのキーに対応するものは、キーから`addr:`を除いた�
 | `jukyo` | 住居表示の候補。番地まで含みます。 |
 | `chiban` | 地番の候補。番地は含まず、町字までで止めます。 |
 | `town` | 住居表示か地番かを決める材料が無く、町字までで止めた候補。位置参照情報で補った町字で、台帳に番地の明細が無いときに返します。 |
+| `area` | 市区町村、都道府県、郵便番号のどれかまでの候補。 |
 
 候補の見出し（「住居表示の場合」など）は、APIでは返しません。
 `kind`と`result`から、呼び出し側で作ってください。

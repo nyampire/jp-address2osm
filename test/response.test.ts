@@ -256,6 +256,38 @@ test('town 候補にも addr:full と optionalTags が付く', () => {
   assert.deepEqual(r.candidates[0]!.optionalTags, { 'addr:housename': 'ビル' })
 })
 
+const areaOf = (tags: Record<string, string>, postcode?: string) => buildResponse({ postcode,
+  conversion: { tags, numberSource: 'none', noNumberReason: 'machiaza-unresolved', extra: {} }, other: '', judgement: '' })
+
+test('市区町村まで読めて残りが無ければ area で、読めた分をタグにする', () => {
+  const r = areaOf({ 'addr:province': '静岡県', 'addr:city': '浜松市', 'addr:suburb': '浜名区' }, '434-0000')
+  assert.equal(r.result, 'area')
+  assert.equal(r.message, '市区町村までの住所です。町字と番地が無いので、市区町村までをタグにしています。')
+  assert.deepEqual(r.candidates, [{ kind: 'area', tags: {
+    'addr:postcode': '434-0000', 'addr:province': '静岡県', 'addr:city': '浜松市', 'addr:suburb': '浜名区', 'addr:full': '静岡県浜松市浜名区' } }])
+  assert.deepEqual(r.segments, [
+    { value: '434-0000', role: 'postcode', tagged: true }, { value: '静岡県', role: 'prefecture', tagged: true },
+    { value: '浜松市', role: 'city', tagged: true }, { value: '浜名区', role: 'ward', tagged: true }])
+})
+
+test('都道府県だけなら area で、都道府県をタグにする', () => {
+  const r = areaOf({ 'addr:province': '山梨県' })
+  assert.equal(r.message, '都道府県までの住所です。市区町村から先が無いので、都道府県だけをタグにしています。')
+  assert.deepEqual(r.candidates, [{ kind: 'area', tags: { 'addr:province': '山梨県', 'addr:full': '山梨県' } }])
+})
+
+test('郵便番号だけなら area で、addr:full を付けない', () => {
+  const r = areaOf({}, '409-3841')
+  assert.equal(r.message, '郵便番号だけの入力です。郵便番号から住所は調べていません。')
+  assert.deepEqual(r.candidates, [{ kind: 'area', tags: { 'addr:postcode': '409-3841' } }])
+})
+
+test('何も読めなければ、残りが無くても unresolved', () => {
+  const r = areaOf({})
+  assert.equal(r.result, 'unresolved')
+  assert.deepEqual(r.candidates, [])
+})
+
 test('unresolved には addr:full も optionalTags も無い', () => {
   const r = buildResponse({ conversion: { tags: { 'addr:province': '高知県' }, numberSource: 'none', noNumberReason: 'machiaza-unresolved', extra: {} },
     other: '不明町1-2 ビル3F', judgement: '' })

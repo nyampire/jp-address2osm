@@ -146,6 +146,21 @@ paths:
                           addr:housename: 中村ビル
                           addr:unit: '301'
                           addr:floor: '3'
+                area:
+                  summary: 町字の手前で終わる住所
+                  value:
+                    apiVersion: '1'
+                    result: area
+                    message: 市区町村までの住所です。町字と番地が無いので、市区町村までをタグにしています。
+                    segments:
+                      - { value: 山梨県, role: prefecture, tagged: true }
+                      - { value: 中央市, role: city, tagged: true }
+                    candidates:
+                      - kind: area
+                        tags:
+                          addr:province: 山梨県
+                          addr:city: 中央市
+                          addr:full: 山梨県中央市
                 unresolved:
                   summary: 分割できない住所
                   value:
@@ -291,8 +306,9 @@ components:
         - `jukyo`: 住居表示の住所。候補は`jukyo`の1つ。番地を読み取れなかったときは町字までのタグだけを返します。
         - `chiban`: 地番の住所。候補は`chiban`の1つ。
         - `ambiguous`: 住居表示か地番かを決められない、または住居表示と推測した。候補は`jukyo`、`chiban`の順に2つか、町字までの`town`の1つ。
+        - `area`: 市区町村、都道府県、郵便番号のどれかで入力が終わっていて、町字が無い。候補は`area`の1つ。
         - `unresolved`: 町字を特定できず、分割できなかった。候補は空。
-      enum: [jukyo, chiban, ambiguous, unresolved]
+      enum: [jukyo, chiban, ambiguous, area, unresolved]
     Segment:
       type: object
       required: [value, role, tagged]
@@ -365,14 +381,14 @@ components:
         - `jukyo`: 住居表示の候補。番地まで含みます。
         - `chiban`: 地番の候補。番地は含まず、町字までで止めます。
         - `town`: 住居表示か地番かを決める材料が無く、町字までで止めた候補。
-      enum: [jukyo, chiban, town]
+        - `area`: 市区町村、都道府県、郵便番号のどれかまでの候補。
+      enum: [jukyo, chiban, town, area]
     Tags:
       type: object
       description: |
         OSMのタグのキーと値の組。キーは`addr:postcode`、`addr:province`から`addr:housenumber`までの順に並び、最後が`addr:full`です。
-        `addr:full`は貼り付けた住所を正規化した文字列で、郵便番号を除き、番地の後ろの建物名などは残します。どの候補にも同じ値が入ります。
+        `addr:full`は貼り付けた住所を正規化した文字列で、郵便番号を除き、番地の後ろの建物名などは残します。どの候補にも同じ値が入ります。郵便番号だけの入力では省きます。
         `addr:country`、`note`、`fixme`、`name`は入れません。
-      required: ['addr:full']
       properties:
         addr:postcode: { type: string }
         addr:province: { type: string }

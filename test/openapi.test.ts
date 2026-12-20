@@ -34,7 +34,7 @@ test('OpenAPI 3.1 の定義で、servers は公開する URL', () => {
 })
 
 test('200 の例はすべて ParseResponse に合う', () => {
-  assert.deepEqual(Object.keys(okExamples), ['jukyo', 'chiban', 'ambiguous', 'remainder', 'unresolved'])
+  assert.deepEqual(Object.keys(okExamples), ['jukyo', 'chiban', 'ambiguous', 'remainder', 'area', 'unresolved'])
   for (const example of Object.values(okExamples)) check('ParseResponse', example.value)
 })
 
@@ -89,7 +89,9 @@ const judgements: NumberJudgement[] = ['', '地番', '不一致', '判定不能'
 
 test('正規化の結果を分けた応答は、どれも ParseResponse に合う', async () => {
   const seen = new Set<string>()
-  for (const c of cases) {
+  const area = structuredClone(cases.find((c) => c.label === 'machiaza-unresolved')!)
+  area.result.other = ''
+  for (const c of [...cases, area, { ...area, input: '〒100-0001' }]) {
     for (const judgement of judgements) {
       const response = await parseAddress(c.input, {
         normalize: async () => c.result,
@@ -100,7 +102,7 @@ test('正規化の結果を分けた応答は、どれも ParseResponse に合�
       seen.add(response.result)
     }
   }
-  assert.deepEqual([...seen].sort(), ['ambiguous', 'chiban', 'jukyo', 'unresolved'])
+  assert.deepEqual([...seen].sort(), ['ambiguous', 'area', 'chiban', 'jukyo', 'unresolved'])
 })
 
 const servers: Server[] = []
