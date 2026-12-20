@@ -393,7 +393,7 @@ components:
         `tags`に足すかどうかは呼び出し側が決めます。推測の精度は高くないので、利用者が選んでから使ってください。
       properties:
         addr:housename: { type: string }
-        addr:floor: { type: string }
+        addr:floor: { type: string, description: '3階なら`3`、地下1階なら`B1`' }
         addr:unit: { type: string }
       additionalProperties:
         type: string

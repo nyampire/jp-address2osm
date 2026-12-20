@@ -1,8 +1,8 @@
 // 末尾から順に部屋番号、階を剥がし、残りを建物名にする
-// 階の数字の前が英字や数字のもの（B1F、B12F など）は地下階の表記として読むため、階とはみなさず建物名に残す。
-// 数字を除外しないと B12F の途中の「2F」だけを階と読んでしまう
+// 地下階（B1F、地下1階）は、OSM で最も多い書き方に合わせて B1 のように B を付ける。
+// 階の数字や B の前が英字や数字のもの（CLUB1F など）は、建物名の一部かもしれないので建物名に残す
 const UNIT = /(\d+)号室?$/
-const FLOOR = /(?<![A-Za-z\d])(\d+)(?:F|階)$/i
+const FLOOR = /(?:(地下\s*|(?<![A-Za-z\d])B)|(?<![A-Za-z\d]))(\d+)(?:F|階)$/i
 
 export function splitBuilding(rest: string): { 'addr:housename'?: string; 'addr:floor'?: string; 'addr:unit'?: string } {
   let text = rest.normalize('NFKC').trim()
@@ -15,7 +15,7 @@ export function splitBuilding(rest: string): { 'addr:housename'?: string; 'addr:
   }
   const floor = FLOOR.exec(text)
   if (floor) {
-    out['addr:floor'] = floor[1]
+    out['addr:floor'] = (floor[1] ? 'B' : '') + floor[2]
     text = text.slice(0, floor.index).trimEnd()
   }
 

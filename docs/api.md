@@ -41,14 +41,15 @@ GETで受け付けないのは、URLに入れた住所がリバースプロキ�
 ## レスポンスの例
 
 リクエストの形が正しければ、分割できたかどうかにかかわらず、HTTPステータスコード200で次の形のJSONを返します。
-以下は、起動したサーバに`curl`でリクエストしたときの出力です。
+以下は、`curl`でリクエストしたときのレスポンスを、読みやすく整形した例です。
+実際のレスポンスには、改行と字下げがありません。
 
 ### 住居表示と判定された住所
 
 ```
-curl -s -X POST http://localhost:8787/api/v1/parse \
+curl -s -X POST https://address2osm.nyampire.info/api/v1/parse \
   -H 'Content-Type: application/json' \
-  -d '{"address":"高知県高知市北本町１ー２ー６"}' | jq .
+  -d '{"address":"高知県高知市北本町１ー２ー６"}'
 ```
 
 ```json
@@ -105,9 +106,9 @@ curl -s -X POST http://localhost:8787/api/v1/parse \
 `addr:full`には、貼り付けられた文字列から取った番地が入ります。
 
 ```
-curl -s -X POST http://localhost:8787/api/v1/parse \
+curl -s -X POST https://address2osm.nyampire.info/api/v1/parse \
   -H 'Content-Type: application/json' \
-  -d '{"address":"高知県安芸郡芸西村和食甲１５１３－１"}' | jq .
+  -d '{"address":"高知県安芸郡芸西村和食甲１５１３－１"}'
 ```
 
 ```json
@@ -176,9 +177,9 @@ curl -s -X POST http://localhost:8787/api/v1/parse \
 `chiban`の候補は、番地を入れず町字までにしたものです。
 
 ```
-curl -s -X POST http://localhost:8787/api/v1/parse \
+curl -s -X POST https://address2osm.nyampire.info/api/v1/parse \
   -H 'Content-Type: application/json' \
-  -d '{"address":"高知県四万十市中村一条通３ー２ー２３"}' | jq .
+  -d '{"address":"高知県四万十市中村一条通３ー２ー２３"}'
 ```
 
 ```json
@@ -243,9 +244,9 @@ curl -s -X POST http://localhost:8787/api/v1/parse \
 `addr:full`には、建物名などが残ります。
 
 ```
-curl -s -X POST http://localhost:8787/api/v1/parse \
+curl -s -X POST https://address2osm.nyampire.info/api/v1/parse \
   -H 'Content-Type: application/json' \
-  -d '{"address":"高知県高知市北本町１ー２ー６ 中村ビル３階 ３０１号室"}' | jq .
+  -d '{"address":"高知県高知市北本町１ー２ー６ 中村ビル３階 ３０１号室"}'
 ```
 
 ```json
@@ -313,9 +314,9 @@ curl -s -X POST http://localhost:8787/api/v1/parse \
 `candidates`は空です。
 
 ```
-curl -s -X POST http://localhost:8787/api/v1/parse \
+curl -s -X POST https://address2osm.nyampire.info/api/v1/parse \
   -H 'Content-Type: application/json' \
-  -d '{"address":"存在しない県の何か"}' | jq .
+  -d '{"address":"存在しない県の何か"}'
 ```
 
 ```json
@@ -334,8 +335,6 @@ curl -s -X POST http://localhost:8787/api/v1/parse \
   "candidates": []
 }
 ```
-
-`jq .`は表示を整えるためのもので、APIの利用には不要です。
 
 ## レスポンスの項目
 
@@ -418,6 +417,7 @@ OSMのタグのキーに対応するものは、キーから`addr:`を除いた�
 `optionalTags`は、`tags`に足すかどうかを呼び出し側が決めるための候補です。
 どの候補にも同じ値が入ります。
 推測の精度は高くないので、利用者が選んでから使ってください。
+`addr:floor`は、3階なら`3`、地下1階なら`B1`です。
 
 返すタグには、`addr:country`、`note`、`fixme`、`name`を入れません。
 

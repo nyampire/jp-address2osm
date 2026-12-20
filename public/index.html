@@ -256,8 +256,8 @@ function splitRemainder(value, optionalTags) {
   const parts = [];
   const unit = /(\d+)号室?$/.exec(text);
   if (unit) { parts.unshift(["addr:unit", text.slice(unit.index), unit[1]]); text = text.slice(0, unit.index).trimEnd(); }
-  const floor = /(?<![A-Za-z\d])(\d+)(?:F|階)$/i.exec(text);
-  if (floor) { parts.unshift(["addr:floor", text.slice(floor.index), floor[1]]); text = text.slice(0, floor.index).trimEnd(); }
+  const floor = /(?:(地下\s*|(?<![A-Za-z\d])B)|(?<![A-Za-z\d]))(\d+)(?:F|階)$/i.exec(text);
+  if (floor) { parts.unshift(["addr:floor", text.slice(floor.index), (floor[1] ? "B" : "") + floor[2]]); text = text.slice(0, floor.index).trimEnd(); }
   text = text.trim();
   if (text) parts.unshift(["addr:housename", text, text]);
   const keys = Object.keys(optionalTags);
