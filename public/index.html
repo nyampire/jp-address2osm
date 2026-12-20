@@ -135,6 +135,8 @@ const PLACE = {
 const KIND_PILL = { jukyo: "住居表示", chiban: "地番", town: "町字まで" };
 const OTHER_TITLE = { jukyo: "住居表示の場合", chiban: "地番の場合", town: "町字までの場合" };
 const FULL_NOTE = "addr:fullは、貼り付けた住所を正規化した文字列です（郵便番号を除き、建物名は残します）。";
+const FULL_OFF_NOTE = "番地はほかのタグに入るので、最初はチェックを外しています。";
+const FULL_ON_NOTE = "番地がほかのタグに入らないので、最初からチェックを入れています。";
 
 function el(tag, attrs = {}, children = []) {
   const e = document.createElement(tag);
@@ -200,6 +202,9 @@ function pillFor(data, primary) {
   return ["", KIND_PILL[primary.kind] ?? primary.kind];
 }
 
+// addr:full を最初からコピーの対象にするか。地番と町字までの結果では、番地が addr:full にしか残らない
+const copiesFull = (candidate) => candidate.kind !== "jukyo";
+
 function renderResult(data) {
   const primary = pickPrimary(data);
   const box = el("div", { class: primary?.guessed ? "result guessed" : "result" });
@@ -208,16 +213,21 @@ function renderResult(data) {
     const optional = OPTIONAL_KEYS.filter((k) => primary.optionalTags?.[k] !== undefined)
       .map((k) => [k, primary.optionalTags[k]]);
     const tagBox = el("div", { class: "tags" });
-    for (const line of lines(primary.tags)) tagBox.append(el("span", { text: line }));
+    const { "addr:full": full, ...fixedTags } = primary.tags;
+    for (const line of lines(fixedTags)) tagBox.append(el("span", { text: line }));
     const checks = [];
-    for (const [k, v] of optional) {
+    const addCheck = (line, checked) => {
       const cb = el("input", { type: "checkbox" });
-      const label = el("label", { class: "off" }, [cb, `${k}=${v}`]);
+      cb.checked = checked;
+      const label = el("label", {}, [cb, line]);
+      label.classList.toggle("off", !checked);
       cb.addEventListener("change", () => label.classList.toggle("off", !cb.checked));
-      checks.push([cb, `${k}=${v}`]);
+      checks.push([cb, line]);
       tagBox.append(label);
-    }
-    const getText = () => [...lines(primary.tags), ...checks.filter(([cb]) => cb.checked).map(([, l]) => l)].join("\n");
+    };
+    if (full !== undefined) addCheck(`addr:full=${full}`, copiesFull(primary));
+    for (const [k, v] of optional) addCheck(`${k}=${v}`, false);
+    const getText = () => [...lines(fixedTags), ...checks.filter(([cb]) => cb.checked).map(([, l]) => l)].join("\n");
     box.append(el("div", { class: "result-head" }, [el("h2", { text: "タグ" }), copyButton(getText, box)]), tagBox);
     if (optional.length > 0) {
       box.append(el("p", { class: "small-note",
@@ -234,7 +244,9 @@ function renderResult(data) {
   box.append(el("div", { class: "verdict" }, [el("span", { class: `pill ${pillClass}`.trim(), text: pillText }), el("b", { text: head })]));
   if (rest) box.append(el("p", { class: "reason", text: rest }));
 
-  if (primary?.tags["addr:full"] !== undefined) box.append(el("p", { class: "small-note", text: FULL_NOTE }));
+  if (primary?.tags["addr:full"] !== undefined) {
+    box.append(el("p", { class: "small-note", text: FULL_NOTE + (copiesFull(primary) ? FULL_ON_NOTE : FULL_OFF_NOTE) }));
+  }
 
   // 推測のときの町字までの版などは畳んで添える（候補の行は出さない）
   for (const c of data.candidates) {
