@@ -97,6 +97,7 @@ test('正規化の結果を分けた応答は、どれも ParseResponse に合�
         normalize: async () => c.result,
         judge: () => judgement,
         logFailure: () => {},
+        findWard: () => undefined,
       })
       check('ParseResponse', response)
       seen.add(response.result)

@@ -28,6 +28,8 @@ paths:
       description: |
         リクエストの形が正しければ、分割できたかどうかにかかわらず200を返します。
         町字を特定できなかった住所は、`result`を`unresolved`にして返します。
+        政令指定都市の区から始まる住所は、町字が見つかる市が1つだけなら、その市の名前を補って分割します。
+        当てはまる市が複数あるときは、`result`を`unresolved`にして、市の名前を`message`に並べます。
         リクエスト回数の上限は、送信元のIPアドレスごとに、既定で1分あたり60回です。
       requestBody:
         required: true
@@ -307,7 +309,7 @@ components:
         - `chiban`: 地番の住所。候補は`chiban`の1つ。
         - `ambiguous`: 住居表示か地番かを決められない、または住居表示と推測した。候補は`jukyo`、`chiban`の順に2つか、町字までの`town`の1つ。
         - `area`: 市区町村、都道府県、郵便番号のどれかで入力が終わっていて、町字が無い。候補は`area`の1つ。
-        - `unresolved`: 町字を特定できず、分割できなかった。候補は空。
+        - `unresolved`: 町字を特定できないか、当てはまる市が複数あって、分割できなかった。候補は空。
       enum: [jukyo, chiban, ambiguous, area, unresolved]
     Segment:
       type: object

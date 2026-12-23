@@ -9,12 +9,14 @@ import type { Reply } from './parsePool.ts'
 // 作り直してほしいかどうかを返す。NJA_API_BASE は main.ts が確かめてある
 const njaOsmTags = await import('../vendor/nja-osm-tags/src/index.ts')
 const { parseAddress } = await import('./parse.ts')
+const { createWardFinder } = await import('./ward.ts')
 
 const base = njaOsmTags.resolveApiBase(process.env.NJA_API_BASE)!
 const deps = {
   normalize: njaOsmTags.normalize,
   judge: njaOsmTags.makeNumberJudge(fileURLToPath(base)),
   logFailure: createFailureLog(process.env.FAILURE_LOG),
+  findWard: createWardFinder(fileURLToPath(base)),
 }
 
 // ヒープの使用量には回収前のゴミも含まれる。上限を超えたときだけ回収してから

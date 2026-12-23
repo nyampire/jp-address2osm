@@ -105,6 +105,17 @@ export function buildResponse(args: BuildArgs): ParseResponse {
   return { apiVersion: '1', result: plan.result, message: plan.message, segments, candidates }
 }
 
+// 区の名前で始まり、当てはまる市が2つ以上ある入力。市の名前を足せば分割できるので、記録はしない
+export function cityUndecidedResponse(postcode: string | undefined, rest: string, cities: string[]): ParseResponse {
+  const segments: Segment[] = []
+  if (postcode) segments.push({ value: postcode, role: 'postcode', tagged: false })
+  segments.push({ value: rest, role: 'remainder', tagged: false, basis: '市を1つに決められないため、分割していません。' })
+  return {
+    apiVersion: '1', result: 'unresolved', segments, candidates: [],
+    message: `市の名前が無く、当てはまる市が複数あります。${cities.join('、')}のどれかを付けて入力してください。`,
+  }
+}
+
 // 入力を最後まで読めて、町字が書かれていない住所。読めたものが無ければ undefined
 function areaPlan(postcode: string | undefined, tags: OsmTags): Plan | undefined {
   const message = tags['addr:city']

@@ -36,6 +36,7 @@ function setup(opts: Setup) {
     },
     judge: (tags) => { judged.push(tags); return opts.judgement ?? '' },
     logFailure: (e) => { logged.push(e) },
+    findWard: () => undefined,
   }
   return { deps, normalized, townCalls, judged, logged }
 }
